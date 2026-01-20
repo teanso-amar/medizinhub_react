@@ -9,7 +9,7 @@ import { useUpdateCart } from "@/hooks/useUpdateCart";
 type Product = {
   sku: string;
   name: string;
-  image: string;
+  image?: string;
   mrp: number;
   offerPrice: number;
   discount?: number;
@@ -32,11 +32,11 @@ export default function ProductCard({
   const cartItem = getItemBySku(sku);
   const actualQuantity = cartItem?.quantity ?? 0;
   const cartItemId = cartItem?.id || null;
-  
+
   const [optimisticQty, setOptimisticQty] = useState<number | null>(null);
   const [isAddingFirstTime, setIsAddingFirstTime] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState(false);
-  
+
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const displayQty = optimisticQty ?? actualQuantity;
@@ -50,7 +50,11 @@ export default function ProductCard({
 
   // ✅ FIXED: Only clear optimistic when actual catches up AND no pending update
   useEffect(() => {
-    if (optimisticQty !== null && actualQuantity === optimisticQty && !pendingUpdate) {
+    if (
+      optimisticQty !== null &&
+      actualQuantity === optimisticQty &&
+      !pendingUpdate
+    ) {
       setOptimisticQty(null);
     }
   }, [actualQuantity, optimisticQty, pendingUpdate]);
@@ -76,18 +80,21 @@ export default function ProductCard({
     };
   }, []);
 
-  const executeUpdate = useCallback(async (itemId: number, quantity: number, cartId: string) => {
-    setPendingUpdate(true); // ✅ Mark update as pending
-    try {
-      await updateQuantity(itemId, quantity, cartId);
-      window.dispatchEvent(new Event("cartMutationComplete"));
-    } catch (error) {
-      console.error("Update failed:", error);
-      setOptimisticQty(null);
-    } finally {
-      setPendingUpdate(false); 
-    }
-  }, [updateQuantity]);
+  const executeUpdate = useCallback(
+    async (itemId: number, quantity: number, cartId: string) => {
+      setPendingUpdate(true); // ✅ Mark update as pending
+      try {
+        await updateQuantity(itemId, quantity, cartId);
+        window.dispatchEvent(new Event("cartMutationComplete"));
+      } catch (error) {
+        console.error("Update failed:", error);
+        setOptimisticQty(null);
+      } finally {
+        setPendingUpdate(false);
+      }
+    },
+    [updateQuantity],
+  );
 
   // ✅ Add first item
   const handleAddFirstTime = async () => {
