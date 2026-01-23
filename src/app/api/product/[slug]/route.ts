@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { print } from "@apollo/client/utilities";
-import { GET_SINGLE_PRODUCT } from "@/graphql/queries/productDescription";
+import { GET_SINGLE_PRODUCT } from "@/graphql/queries/getSingleProduct";
 
 const MAGENTO_GRAPHQL_URL = process.env.NEXT_PUBLIC_MAGENTO_GRAPHQL!;
 

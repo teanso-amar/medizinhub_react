@@ -1,8 +1,20 @@
 import { gql } from "@apollo/client";
 
 export const SEARCH_PRODUCTS = gql`
-  query SearchProducts($search: String!, $pageSize: Int!, $currentPage: Int!) {
-    products(search: $search, pageSize: $pageSize, currentPage: $currentPage) {
+  query SearchProducts(
+    $search: String
+    $filter: ProductAttributeFilterInput
+    $sort: ProductAttributeSortInput
+    $pageSize: Int!
+    $currentPage: Int!
+  ) {
+    products(
+      search: $search
+      filter: $filter
+      sort: $sort
+      pageSize: $pageSize
+      currentPage: $currentPage
+    ) {
       items {
         name
         sku
@@ -11,6 +23,13 @@ export const SEARCH_PRODUCTS = gql`
         salable_quantity
         quantity_contents
         url_key
+        prescription_check
+        manufacturer
+
+        small_image {
+          url
+        }
+
         price_range {
           minimum_price {
             regular_price {
@@ -18,19 +37,29 @@ export const SEARCH_PRODUCTS = gql`
             }
           }
         }
-        cart_status{
-        is_in_cart
-        quantity
-      }
-        mhb_custom_attributes(codes: ["quantity_contents"]) {
+
+        cart_status {
+          is_in_cart
+          quantity
+        }
+
+        mhb_custom_attributes(
+          codes: [
+            "quantity_contents"
+            "not_for_online_sale"
+            "prescription_check"
+          ]
+        ) {
           attribute_code
           label
           value
         }
-        small_image {
-          url
-        }
       }
+      page_info {
+        current_page
+        total_pages
+      }
+      total_count
     }
   }
 `;
